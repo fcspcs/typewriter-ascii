@@ -39,7 +39,7 @@
     <fieldset>
       <legend>What to type</legend>
 
-      <button id="openStacks" aria-haspopup="dialog">Overstrike art · 10 × 10</button>
+      <button id="openStacks" aria-haspopup="dialog">Overstrike art</button>
       <div class="tabs" role="tablist">
         <button class="tab on" data-tab="image" role="tab">Picture</button>
         <button class="tab"    data-tab="text"  role="tab">A word</button>
@@ -725,27 +725,42 @@
   </div>
   <div class="stackColumns">
     <div>
-      <label for="stackPattern">Postcard pattern</label>
+      <label for="stackPattern">Artwork</label>
       <select id="stackPattern"></select>
-      <p class="hint">Up to 10 × 10 cells. Group 2–4 keys in brackets, e.g. [O+x].
+    </div>
+    <div class="stackControls">
+      <p class="hint">Group 2–4 keys in brackets, e.g. [O+x].
         Each space moves one column. The brackets are never typed.</p>
+      <div class="stackBar">
+        <button id="stackImport">Use current art</button>
+        <button id="stackShade">Shade</button>
+        <button id="stackUndo">Undo</button>
+      </div>
       <label for="stackSource">Edit keys</label>
       <textarea id="stackSource" wrap="off" rows="10" spellcheck="false"
         autocapitalize="off" autocomplete="off"></textarea>
+      <details>
+        <summary>Overlay another drawing</summary>
+        <label for="stackExtra">Align from the top left. Spaces leave the layer below intact.</label>
+        <textarea id="stackExtra" wrap="off" rows="5" spellcheck="false" autocapitalize="off"></textarea>
+        <button id="stackMerge">Add layer</button>
+      </details>
       <p id="stackInfo" role="status"></p>
       <div class="stackBar">
         <button id="stackPdf">PDF · DE</button>
         <button id="stackBook">Collection · DE</button>
+        <button id="stackGallery">Art print</button>
       </div>
       <p class="hint">German A4 guides · single spacing · one ribbon colour.
-        The collection uses the original patterns.</p>
+        Collection exports the originals in the selected series. Art print enlarges your drawing to fit A4.</p>
       <p id="stackError" role="alert"></p>
     </div>
-    <div>
+    <div class="stackResult">
       <label for="stackLayer">Preview</label>
       <select id="stackLayer"></select>
-      <div id="stackGrid"></div>
+      <div id="stackViewport"><div id="stackGrid"></div></div>
       <p id="stackStep" aria-live="polite"></p>
+      <p class="hint">Use current art copies your picture, lettering or pasted art in typing orientation. Shade adds crosshatching to dark keys. Changes last until reload.</p>
     </div>
   </div>
 </dialog>

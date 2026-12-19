@@ -71,23 +71,35 @@ A generator that ignores the machine produces art that cannot be typed:
 
 ## Overstrike art
 
-Open **Overstrike art · 10 × 10** under **What to type**. Choose a postcard
-or start blank. In this editor only, square brackets group two to four
-advancing keys into one column. For example, `A [O+] [OX+-] A` occupies
-seven columns. For `[O+]`, type O, backspace once, then type +. The carriage
-is ready for the next field. Leave the brackets off the paper.
+Open **Overstrike art** under **What to type**. Start with a print, a
+postcard, a blank drawing or **Use current art**. This last option copies
+the whole picture, lettering or pasted art in typing orientation. The
+editor reports the size at the selected machine pitch and warns if the
+drawing exceeds the selected paper. Only the postcard series is limited
+to 10 × 10.
 
-The preview shows all marks together, the keys side by side or a single
-strike layer. Select a cell to read its sequence. The editor checks the
-current machine and enabled keys. Changes survive switching patterns until
-you reload. Copy the source to keep an editable design.
+- **Overlay another drawing** adds a second drawing from the top left.
+  Spaces leave earlier ink intact. Use leading spaces and blank lines to
+  offset the new layer. **Undo** restores the previous version.
+- **Shade** uses the glyph atlas to add hatching to midtones and heavier
+  crosshatching to shadows. It leaves highlights alone.
+- In this editor, square brackets group two to four advancing keys into
+  one column. For example, `A [O+] [OX+-] A` occupies seven columns.
+  For `[O+]`, type O, backspace once, then type +. The carriage is ready
+  for the next field. Leave the brackets off the paper.
+- View all marks together, keys side by side or a single strike layer.
+  Select a cell to read its sequence. Changes survive switching designs
+  until reload. Copy the source to keep an editable design.
 
-**PDF · DE** exports the current design as a German A4 worksheet with a
-true-pitch preview. **Collection · DE** includes a practice page and twelve
-original designs. Run `node tools/postcards.mjs` to write the Olympia SM7
-collection and two smaller booklets to `dist/`. The overstrike editor uses
-single spacing and one ribbon colour. It operates independently of picture
-conversion, page tiling and microphone tracking.
+**PDF · DE** exports a German A4 worksheet. Long lines continue in strips
+of 24 columns. Return the carriage only when the line number changes.
+**Art print** fits the drawing onto one A4 page without instructions.
+**Collection · DE** exports the selected series of originals with a
+practice page. Run `node tools/prints.mjs` or `node tools/postcards.mjs`
+to generate the Olympia SM7 editions in `dist/`.
+
+Overstrike guides use single spacing and one ribbon colour. They do not
+divide motifs across physical sheets or track keystrokes by microphone.
 
 ## A picture, typed
 

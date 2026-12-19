@@ -15,14 +15,14 @@ function impression(page, plan, cx, cy, scale) {
   }));
 }
 
-function guide({ source, title = 'Überdruck', hint }, machine, chosen, number) {
-  const plan = planOverstrikes(source, machine, chosen);
+function guide({ title = 'Überdruck', hint }, plan, number) {
+  const { machine } = plan;
   const { width, rows, dx, dy, strikes, spaces, backs } = plan;
   const p = new Page(210, 297);
   const label = (x,y,s,colour = pine) => p.text(x,y,s,{font:'F3',size:10,colour});
   const body = (x,y,s) => p.text(x,y,s,{font:'F1',size:10.5});
   const rule = y => p.line(15,y,195,y,{colour:pine,width:0.8});
-  label(15,15,'WEIHNACHTSPOST   /   ÜBERDRUCK     ' + String(number).padStart(2,'0'),berry);
+  label(15,15,'SCHREIBMASCHINE   /   ÜBERDRUCK     ' + String(number).padStart(2,'0'),berry);
   label(140,15,machine.name.slice(0,25));
   p.text(15,28,title,{font:'F3',size:25,colour:pine});
   const mm = n => n.toFixed(1).replace('.',',');
@@ -87,14 +87,14 @@ function practice(machine) {
   const p = new Page(210,297);
   const title = (y,s) => p.text(16,y,s,{font:'F3',size:15,colour:pine});
   const body = (y,s) => p.text(16,y,s,{font:'F1',size:11});
-  p.text(16,16,'WEIHNACHTSPOST    /    DRUCKWERKSTATT',{font:'F3',size:11,colour:berry});
+  p.text(16,16,'ÜBERDRUCK    /    DRUCKWERKSTATT',{font:'F3',size:11,colour:berry});
   p.text(16,33,'Schicht für Schicht',{font:'F3',size:27,colour:pine});
   body(43,`${machine.name}    /    ${machine.cpi} Zeichen pro Zoll    /    ${machine.lpi} Zeilen pro Zoll`);
   p.line(16,50,194,50,{colour:pine});
   title(62,'01   Den Wagen einrichten');
   body(71,'Spanne zuerst ein Stück Restpapier ein. Wähle einfachen Zeilenabstand und eine Farbbandhälfte.');
   body(78,'Setze den linken Randsteller auf den Anfang des Motivs. Halte rechts eine zusätzliche Spalte frei.');
-  body(85,'Für die Postkarte kannst du die Karte seitlich versetzen, bis der Randsteller den Startpunkt erreicht.');
+  body(85,'Für den linken Rand kannst du das Papier seitlich versetzen, bis der Randsteller den Startpunkt erreicht.');
   title(101,'02   Ein Stern in vier Anschlägen');
   body(110,'Tippe ein großes O. Die Taste bewegt den Wagen ein Feld weiter. Mit der Rücktaste kommst du');
   body(117,'genau zum O zurück. Tippe ein großes X darüber. Wiederhole das mit Plus und Bindestrich.');
@@ -107,7 +107,7 @@ function practice(machine) {
       {font:'F3',size:11,align:'centre',colour:pine});
   }
   body(165,'Die Bilder zeigen dasselbe Feld nach jedem Anschlag. Nach dem Bindestrich steht der Wagen');
-  body(172,'schon im nächsten Feld. Kein zusätzlicher Leerschritt! Im Plan steht dafür die Gruppe OX+-');
+  body(172,'schon im nächsten Feld. Kein zusätzlicher Leerschritt! Im Plan steht OX+- in einem Feld.');
   title(188,'03   Die erste Probezeile');
   const example = planOverstrikes('A [O+] [OX+-] A',machine);
   impression(p,example,50,206,3);
@@ -116,17 +116,119 @@ function practice(machine) {
   p.text(94,212,'R steht hier für die Rücktaste. Tippe kein R.',{font:'F1',size:10});
   body(224,'Zähle sieben Felder. Beide A liegen sechs Schritte auseinander. Wenn das zweite A zu weit rechts');
   body(231,'steht, prüfe die Rückschritte. Sind die Zeichen zu dunkel, schlage die oberen Schichten leichter an.');
-  title(248,'04   Vom Plan auf die Karte');
+  title(248,'04   Vom Plan aufs Papier');
   body(257,'Lies jede Zeile von links nach rechts. Arbeite alle Zeichen eines Feldes sofort übereinander.');
-  body(264,'Kleine Quadrate sind Leerzeichen. Graue Felder mit Diagonale auslassen. Mit dem Wagenrücklauf');
+  body(264,'Kleine Quadrate sind Leerzeichen. Gleiche Zeilennummer heißt weiter. Mit dem Wagenrücklauf');
   body(271,'beginnst du die nächste Zeile. Die Farben im Plan helfen beim Lesen. Ein schwarzes Band genügt.');
   body(284,'Drucke die Anleitung auf A4 mit 100 %. Das Schriftbild deiner Maschine kann leicht abweichen.');
   return p;
 }
 
-export function overstrikePdf(patterns, machine, chosen) {
+// Wrap the instructions only. A continued strip must never advance the platen.
+// Keep a physical line on one page whenever it fits there.
+export function typingPages(plan) {
+  const capacity = 28;
+  const pages = [];
+  let page = [];
+  const flush = () => { if (page.length) pages.push(page); page = []; };
+  plan.rows.forEach((row, r) => {
+    const count = Math.max(1, Math.ceil(row.length / 24));
+    if (page.length + count > capacity) flush();
+    for (let i=0; i<count; i++) {
+      if (page.length === capacity) flush();
+      const start = i*24;
+      page.push({ r, start, cells:row.slice(start,start+24), last:i===count-1 });
+    }
+  });
+  flush();
+  return pages;
+}
+
+function plate({title = 'Überdruck',hint}, plan, number, gallery) {
+  const p = new Page(210,297);
+  const { rows, width, dx, dy, strikes, spaces, backs } = plan;
+  const w = width*dx, h = rows.length*dy;
+  if (gallery) {
+    // The gallery is for framing. Keep every registration mark off the print.
+    impression(p,plan,105,143,Math.min(166/w,211/h));
+    p.line(22,263,188,263,{colour:pine});
+    p.text(22,272,title,{font:'F3',size:12,colour:pine});
+    p.text(161,272,String(number).padStart(2,'0')+'   /   '+width+' x '+rows.length,
+      {font:'F2',size:9,colour:pine});
+    return p;
+  }
+  const scale = Math.min(1, 176/w, 165/h);
+  const label = (x,y,s) => p.text(x,y,s,{font:'F3',size:10,colour:pine});
+  label(16,16,'ÜBERDRUCK    /    BLATT ' + String(number).padStart(2,'0'));
+  label(138,16,plan.machine.name.slice(0,25));
+  p.line(16,22,194,22,{colour:pine});
+  p.text(16,37,title,{font:'F3',size:24,colour:pine});
+  label(16,46,`${width} Spalten  x  ${rows.length} Zeilen     /     ${w.toFixed(1)} x ${h.toFixed(1)} mm`.replaceAll('.',','));
+  impression(p,plan,105,137,scale);
+  if (hint) p.text(16,231,hint,{font:'F1',size:10});
+  p.line(16,238,194,238,{colour:pine});
+  label(16,247,`${strikes} Zeichen     ${spaces} Leerzeichen     ${backs} Rückschritte`);
+  p.text(16,256, scale === 1 ? 'Vorschau in Originalgröße bei A4-Druck mit 100 %.' :
+    'Verkleinerte Vorschau. Die Maße oben gelten für die Schreibmaschine.',{font:'F1',size:10});
+  const stacks = [...new Set(rows.flat().map(c=>c.marks).filter(s=>s.length>1))];
+  if (stacks.length) {
+    p.text(16,268,'Im selben Feld     /     R = Rücktaste',{font:'F3',size:10,colour:berry});
+    stacks.sort((a,b)=>b.length-a.length).slice(0,3).forEach((s,i)=>{
+      label(16+i*60,278,s+'  =  '+actions(s,'R'));
+    });
+  }
+  return p;
+}
+
+function instructions(strips, title, index, total) {
+  const p = new Page(210,297);
+  const label = (x,y,s) => p.text(x,y,s,{font:'F3',size:10,colour:pine});
+  label(15,15,title);
+  label(144,15,`TIPPPLAN   ${index+1} / ${total}`);
+  const body = (y,s) => p.text(15,y,s,{font:'F1',size:10});
+  body(23,'Von links nach rechts lesen. Bei gleicher Zeilennummer direkt weitertippen. Erst bei neuer Nummer');
+  body(29,'den Wagen zurückführen und eine Zeile weiterschalten. Ein kleines Quadrat steht für ein Leerzeichen.');
+  label(13,40,'Zeile');
+  label(29,40,'Spalte');
+  const x = 46, w = 6.25, h = 7.7;
+  for (let j=0;j<24;j++) p.text(x+(j+.5)*w,40,j+1,{align:'centre',size:8,colour:pine});
+  strips.forEach(({r,start,cells,last},i)=>{
+    const y = 43+i*h;
+    if (r%2===0) p.rect(13,y,183,h,{colour:mist});
+    p.text(15,y+5,r+1,{font:'F3',size:10,colour:pine});
+    p.text(29,y+5,start+1,{size:10,colour:pine});
+    if (!cells.length) p.text(x+1,y+5,'Leerzeile',{size:9});
+    cells.forEach(({marks},j)=>{
+      const left = x+j*w;
+      if (marks.length>1) p.rect(left,y,w,h,{colour:blush});
+      if (marks===' ') p.rect(left+w/2-.8,y+h/2-.8,1.6,1.6,{fill:false,grey:.47});
+      else p.text(left+w/2,y+5,marks,{font:'F3',size:[0,12,11,9,7][marks.length],
+        align:'centre',colour:marks.length>1?berry:pine});
+      p.line(left,y,left,y+h,{grey: j%5 ? .81 : .51});
+    });
+    if (!last) p.text(197,y+5,'+',{size:10,colour:berry});
+    p.line(13,y+h,196,y+h,{grey: last ? .52 : .82});
+  });
+  body(267,'Spalte nennt die Startposition. Die Zahlen oben zählen die Felder im Streifen. Das + rechts heißt weiter.');
+  body(273,'Bei mehreren Zeichen pro Feld zwischen je zwei Anschlägen einmal zurück. Nach dem letzten direkt weiter.');
+  body(279,'Einfacher Zeilenabstand. I = großes i, O = großes o. Mit einer Farbe tippen. Die Randzahlen weglassen.');
+  return p;
+}
+
+export function overstrikePdf(patterns, machine, chosen, { gallery = false } = {}) {
   if (!patterns.length) throw Error('Choose a motif.');
-  const pages = patterns.map((m,i) => guide(m,machine,chosen,i+1));
-  if (patterns.length > 1 && machine.backspace) pages.unshift(practice(machine));
-  return buildPdf(pages, 'Weihnachtspost - Überdruck');
+  const pages = [];
+  if (!gallery && patterns.length > 1 && machine.backspace) pages.push(practice(machine));
+  patterns.forEach((pattern,i) => {
+    const plan = planOverstrikes(pattern.source, machine, chosen);
+    if (!gallery && plan.width<=10 && plan.rows.length<=10) {
+      pages.push(guide(pattern,plan,i+1));
+      return;
+    }
+    pages.push(plate(pattern,plan,i+1,gallery));
+    if (gallery) return;
+    const sheets = typingPages(plan);
+    sheets.forEach((strips,j)=>pages.push(instructions(strips,pattern.title ?? 'Überdruck',j,sheets.length)));
+  });
+  return buildPdf(pages,'Überdruck - Schreibmaschinenkunst');
 }
