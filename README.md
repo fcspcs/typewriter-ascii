@@ -69,6 +69,26 @@ A generator that ignores the machine produces art that cannot be typed:
 - **Listening** → it counts your keystrokes by ear, and resets at every
   carriage return
 
+## Overstrike art
+
+Open **Overstrike art · 10 × 10** under **What to type**. Choose a postcard
+or start blank. In this editor only, square brackets group two to four
+advancing keys into one column. For example, `A [O+] [OX+-] A` occupies
+seven columns. For `[O+]`, type O, backspace once, then type +. The carriage
+is ready for the next field. Leave the brackets off the paper.
+
+The preview shows all marks together, the keys side by side or a single
+strike layer. Select a cell to read its sequence. The editor checks the
+current machine and enabled keys. Changes survive switching patterns until
+you reload. Copy the source to keep an editable design.
+
+**PDF · DE** exports the current design as a German A4 worksheet with a
+true-pitch preview. **Collection · DE** includes a practice page and twelve
+original designs. Run `node tools/postcards.mjs` to write the Olympia SM7
+collection and two smaller booklets to `dist/`. The overstrike editor uses
+single spacing and one ribbon colour. It operates independently of picture
+conversion, page tiling and microphone tracking.
+
 ## A picture, typed
 
 Feed it a PNG — silhouettes, posters and line drawings survive the trip to a

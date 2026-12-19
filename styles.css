@@ -1214,3 +1214,28 @@ dialog menu { display: flex; justify-content: flex-end; gap: 1.3rem;
      comes out of the printer is for carrying to it. */
   .scale, .feed { display: none; }
 }
+
+/* Postcard overstrikes */
+#openStacks { margin-bottom: 1rem; width: 100%; }
+#stackEditor { max-width: 49rem; padding: 1.1rem; }
+.stackColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.stackColumns > div { min-width: 0; }
+.stackBar { display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.stackBar button { padding: .5rem .65rem; }
+#stackInfo, #stackStep, #stackError { margin: .7rem 0; font-size: .82rem; }
+#stackError { color: var(--red); }
+#stackPdf:enabled { color: var(--paper); background: var(--ink); }
+#stackGrid { display: grid; margin: 1rem auto; }
+#stackGrid button { display: grid; place-items: center; padding: 0; min-width: 0;
+  background: var(--raised); border: 0; outline: 1px solid var(--hair);
+  font: 20px/1 var(--mono); }
+#stackGrid button span { grid-area: 1 / 1; }
+#stackGrid button:is(:hover, :focus-visible, [aria-pressed=true]) {
+  outline: 1px solid var(--ink); z-index: 1; background: var(--mark);
+}
+@media (max-width: 680px) {
+  .stackColumns { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  #stackSource { height: 8rem; }
+  #stackGrid button { font-size: 17px; }
+}

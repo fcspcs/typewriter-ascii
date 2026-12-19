@@ -69,7 +69,7 @@ function toWinAnsi(s) {
   return out;
 }
 
-class Page {
+export class Page {
   constructor(wMm, hMm) {
     this.w = wMm * PT_PER_MM;
     this.h = hMm * PT_PER_MM;
@@ -116,7 +116,7 @@ class Page {
 }
 
 /** Assemble the objects and the cross-reference table. */
-function buildPdf(pages, title) {
+export function buildPdf(pages, title) {
   const objs = [];
   const add = (s) => { objs.push(s); return objs.length; };
 

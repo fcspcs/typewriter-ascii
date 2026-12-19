@@ -2625,6 +2625,24 @@ await check('learning from typing clears both views of the character set',
     await wait(300);
   });
 
+await check('a stack stays in one column and its layers can be inspected', () => {
+  $('openStacks').click();
+  const source = $('stackSource');
+  source.value = ' [O+x]A';
+  source.dispatchEvent(new window.Event('input'));
+  const cells = $('stackGrid').querySelectorAll('button');
+  assert(cells.length === 3, 'expected three cells');
+  cells[1].click();
+  assert($('stackStep').textContent.includes('O Backspace + Backspace x'), 'missing keys');
+  $('stackLayer').selectedIndex = 4;
+  $('stackLayer').dispatchEvent(new window.Event('change'));
+  assert($('stackGrid').textContent.trim() === 'x', 'wrong third strike');
+  source.value = '[O';
+  source.dispatchEvent(new window.Event('input'));
+  assert($('stackPdf').disabled, 'invalid PDF allowed');
+  $('closeStacks').click();
+});
+
 console.log('errors during the run');
 
 await check('nothing threw along the way', () => {

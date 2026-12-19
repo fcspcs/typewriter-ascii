@@ -39,6 +39,7 @@
     <fieldset>
       <legend>What to type</legend>
 
+      <button id="openStacks" aria-haspopup="dialog">Overstrike art · 10 × 10</button>
       <div class="tabs" role="tablist">
         <button class="tab on" data-tab="image" role="tab">Picture</button>
         <button class="tab"    data-tab="text"  role="tab">A word</button>
@@ -715,6 +716,38 @@
       <button value="ok" id="charsetOk">done</button>
     </menu>
   </form>
+</dialog>
+
+<dialog id="stackEditor" aria-labelledby="stackTitle">
+  <div class="stackBar">
+    <h2 id="stackTitle">Overstrike art</h2>
+    <button id="closeStacks">Close</button>
+  </div>
+  <div class="stackColumns">
+    <div>
+      <label for="stackPattern">Postcard pattern</label>
+      <select id="stackPattern"></select>
+      <p class="hint">Up to 10 × 10 cells. Group 2–4 keys in brackets, e.g. [O+x].
+        Each space moves one column. The brackets are never typed.</p>
+      <label for="stackSource">Edit keys</label>
+      <textarea id="stackSource" wrap="off" rows="10" spellcheck="false"
+        autocapitalize="off" autocomplete="off"></textarea>
+      <p id="stackInfo" role="status"></p>
+      <div class="stackBar">
+        <button id="stackPdf">PDF · DE</button>
+        <button id="stackBook">Collection · DE</button>
+      </div>
+      <p class="hint">German A4 guides · single spacing · one ribbon colour.
+        The collection uses the original patterns.</p>
+      <p id="stackError" role="alert"></p>
+    </div>
+    <div>
+      <label for="stackLayer">Preview</label>
+      <select id="stackLayer"></select>
+      <div id="stackGrid"></div>
+      <p id="stackStep" aria-live="polite"></p>
+    </div>
+  </div>
 </dialog>
 
 <script type="module" src="/src/ui/app.js"></script>
