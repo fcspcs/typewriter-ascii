@@ -87,3 +87,18 @@ export function shade(source, machine, chosen, atlas) {
   if (!changed) throw Error('No eligible shadows. Try a darker drawing or add a layer by hand.');
   return overlay(source,layer,machine,chosen);
 }
+
+// Colour belongs to the whole cell. A second strike stays on the same ribbon
+// half. Keeping this metadata out of the source preserves column offsets.
+export function ribbonPlan(source, machine, chosen, redKeys = '') {
+  const plan = planOverstrikes(source, machine, chosen);
+  const keys = new Set(machine.twoColour ? redKeys : '');
+  plan.redCount = 0;
+  for (const row of plan.rows) {
+    for (const cell of row) {
+      cell.red = cell.marks !== ' ' && keys.has(cell.marks[0]);
+      if (cell.red) plan.redCount++;
+    }
+  }
+  return plan;
+}

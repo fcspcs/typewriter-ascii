@@ -727,6 +727,10 @@
     <div>
       <label for="stackPattern">Artwork</label>
       <select id="stackPattern"></select>
+      <label for="stackRed">Red ribbon · first keys</label>
+      <input id="stackRed" type="text" autocomplete="off" spellcheck="false"
+        placeholder="Leave empty for black" aria-describedby="stackRedNote">
+      <p class="hint" id="stackRedNote">A cell prints red if its first key is listed here. Clear the field to see it in black.</p>
     </div>
     <div class="stackControls">
       <p class="hint">Group 2–4 keys in brackets, e.g. [O+x].
@@ -756,7 +760,10 @@
       <p id="stackError" role="alert"></p>
     </div>
     <div class="stackResult">
-      <label for="stackLayer">Preview</label>
+      <div class="stackBar">
+        <label for="stackLayer">Preview</label>
+        <label><input id="stackZoom" type="checkbox"> Enlarge</label>
+      </div>
       <select id="stackLayer"></select>
       <div id="stackViewport"><div id="stackGrid"></div></div>
       <p id="stackStep" aria-live="polite"></p>

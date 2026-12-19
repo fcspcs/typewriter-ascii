@@ -66,3 +66,26 @@ for (const drawing of [full, plan('A\n\n B'), plan('[o+]'.repeat(740)), ...print
 assert(overstrikePdf(prints,sm7,keys,{gallery:true}).includes('/Count 6 '));
 assert(overstrikePdf(prints,sm7,keys).includes('/Count 19 '));
 console.log('Full sheets, overlays, automatic shading and wrapped instructions passed.');
+
+import { edition } from '../src/core/edition.js';
+import { ribbonPlan } from '../src/core/overstrike.js';
+
+const combined = ribbonPlan(' [8x] [x8] 8',sm7,keys,'8');
+assert.deepEqual(combined.rows[0].map(c=>c.red),[false,true,false,false,false,true]);
+assert.equal(combined.redCount,2);
+assert.equal(ribbonPlan('8',{...sm7,twoColour:false},keys,'8').redCount,0);
+for (const {source, redKeys} of edition) {
+  const drawing = ribbonPlan(source,sm7,keys,redKeys);
+  assert(drawing.redCount>0 && drawing.backs>0);
+  assert(drawing.rows.length<=70 && drawing.width<=82);
+  assert(drawing.rows.flat().every(c=>!c.red || !c.marks.includes('_')));
+}
+const duo = overstrikePdf(edition,sm7);
+assert(duo.includes('Unterstrichen = Rot'));
+assert(duo.includes('ZWEI DURCHG'));
+assert(overstrikePdf(edition,sm7,keys,{gallery:true}).includes('/Count 6 '));
+console.log('Two-colour drawings and ribbon passes passed.');
+assert(duo.includes('/Count 32 '));
+for (const range of ['3 - 7','8 - 12','13 - 17','18 - 23','24 - 28','29 - 32']) {
+  assert(duo.includes('(S. '+range+') Tj'));
+}

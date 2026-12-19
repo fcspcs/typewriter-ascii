@@ -1,6 +1,7 @@
 import { sheetGrid } from '../core/machine.js';
+import { edition } from '../core/edition.js';
 import { prints } from '../core/prints.js';
-import { planOverstrikes, actions, overlay, shade } from '../core/overstrike.js';
+import { ribbonPlan, actions, overlay, shade } from '../core/overstrike.js';
 import { postcards } from '../core/postcards.js';
 import { overstrikePdf } from '../core/overstrike-pdf.js';
 import { downloadPdf } from '../core/pdf.js';
@@ -11,27 +12,33 @@ export function wireOverstrikes(app) {
   const pattern = el('stackPattern'), layer = el('stackLayer');
   const grid = el('stackGrid'), info = el('stackInfo'), step = el('stackStep');
   const pdf = el('stackPdf'), error = el('stackError');
-  const designs = [...prints, ...postcards, { title: 'Blank drawing', source: '' }];
+  const designs = [...edition, ...prints, ...postcards, { title: 'Blank drawing', source: '' }];
   const histories = designs.map(() => []);
   const current = () => pattern.selectedIndex;
   const history = () => histories[current()];
-  const series = () => current() < prints.length ? prints : postcards;
+  const series = () => current() < edition.length ? edition :
+    current() < edition.length + prints.length ? prints : postcards;
+  const red = el('stackRed');
+  const zoom = el('stackZoom');
+  const redKeys = designs.map(d => d.redKeys ?? '');
   const drafts = designs.map(d => d.source);
   const option = (select, text) => {
     const node = document.createElement('option');
     node.textContent = text;
     select.append(node);
   };
-  for (const [label, items] of [['Prints',prints], ['Postcards',postcards], ['Custom',designs.slice(-1)]]) {
+  for (const [label, items] of [['Abendrot',edition], ['Prints',prints], ['Postcards',postcards], ['Custom',designs.slice(-1)]]) {
     const group = document.createElement('optgroup');
     group.label = label;
     items.forEach(item => option(group,item.title));
     pattern.append(group);
   }
   source.value = drafts[0];
+  red.value = redKeys[0];
 
   function render() {
     grid.replaceChildren();
+    red.disabled = !app.machine.twoColour;
     grid.style.aspectRatio = 'auto';
     error.textContent = step.textContent = '';
     el('stackGallery').disabled = pdf.disabled = layer.disabled = el('stackShade').disabled = true;
@@ -40,7 +47,7 @@ export function wireOverstrikes(app) {
     el('stackBook').disabled = current() === designs.length - 1;
     let plan;
     try {
-      plan = planOverstrikes(source.value, app.machine, app.chosen);
+      plan = ribbonPlan(source.value, app.machine, app.chosen, red.value);
     } catch (e) {
       info.textContent = e.message;
       return;
@@ -49,6 +56,7 @@ export function wireOverstrikes(app) {
     info.textContent = `${app.machine.name} · ${width} × ${rows.length} · ` +
       `${(width*dx).toFixed(1)} × ${(rows.length*dy).toFixed(1)} mm · ` +
       `${strikes} strikes, ${spaces} spaces, ${backs} backspaces`;
+    if (plan.redCount) info.textContent += ` · ${plan.redCount} red cells`;
     const room = sheetGrid(app.paper,app.machine);
     if (width > room.cols || rows.length > room.rows) {
       info.textContent += ` · Exceeds ${app.paper.name} (${room.cols} × ${room.rows}). Choose larger paper before typing.`;
@@ -66,7 +74,9 @@ export function wireOverstrikes(app) {
     grid.style.gridTemplateColumns = `repeat(${width}, 1fr)`;
     grid.style.gridTemplateRows = `repeat(${rows.length}, 1fr)`;
 
-    grid.style.width = keys ? `${width*36}px` : `clamp(${width*6}px,100%,${width*22}px)`;
+    zoom.parentElement.hidden = keys;
+    const minWidth = zoom.checked ? width*14 : 0;
+    grid.style.width = keys ? `${width*36}px` : `clamp(${minWidth}px,100%,${width*22}px)`;
     grid.style.aspectRatio = keys ? String(width / rows.length) : String(width * dx / (rows.length * dy));
     step.textContent = 'Select a cell for its typing sequence.';
     const large = rows.length*width > 200;
@@ -77,15 +87,16 @@ export function wireOverstrikes(app) {
         const cell = rows[r][c];
         if (cell) source.setSelectionRange(cell.start,cell.end);
         step.textContent = `Row ${r+1}, column ${c+1} · ` +
-          (!cell ? 'End of line' : cell.marks === ' ' ? 'Space' : actions(cell.marks));
+          (!cell ? 'End of line' : cell.marks === ' ' ? 'Space' : (cell.red ? 'Red · ' : '') + actions(cell.marks));
       });
     }
-    rows.forEach((row,r) => row.forEach(({ marks, start, end }, c) => {
+    rows.forEach((row,r) => row.forEach(({ marks, start, end, red }, c) => {
       const button = document.createElement('button');
       button.style.gridArea = `${r+1} / ${c+1}`;
       button.style.width = '100%';
+      if (red) button.style.color = 'var(--red)';
       const instructions = `Row ${r+1}, column ${c+1} · ` +
-        (marks === ' ' ? 'Space' : actions(marks));
+        (marks === ' ' ? 'Space' : (red ? 'Red · ' : '') + actions(marks));
       button.setAttribute('aria-label',instructions);
       button.title = instructions;
       button.onclick = () => {
@@ -130,6 +141,7 @@ export function wireOverstrikes(app) {
   };
   el('stackImport').onclick = () => {
     pattern.selectedIndex = designs.length-1;
+    red.value = redKeys[current()] = '';
     layer.selectedIndex = 0;
     const raw = app.motif.join('\n');
     // The picture converter can use dead accents. A layer needs an advancing key.
@@ -152,10 +164,16 @@ export function wireOverstrikes(app) {
   };
   pattern.onchange = () => {
     source.value = drafts[pattern.selectedIndex];
+    red.value = redKeys[current()];
     layer.selectedIndex = 0;
     render();
   };
   layer.onchange = render;
+  zoom.onchange = render;
+  red.oninput = () => {
+    redKeys[current()] = red.value;
+    render();
+  };
   function save(designs, name, gallery = false) {
     error.textContent = '';
     try {
@@ -166,12 +184,13 @@ export function wireOverstrikes(app) {
   }
   function exportDrawing(gallery) {
     const original = designs[pattern.selectedIndex];
-    const drawing = source.value === original.source ? original : { source: source.value };
+    const unchanged = source.value === original.source && red.value === (original.redKeys ?? '');
+    const drawing = unchanged ? original : { source: source.value, redKeys: red.value };
     save([drawing], gallery ? 'art-print.pdf' : 'overstrike.pdf', gallery);
   }
   pdf.onclick = () => exportDrawing(false);
   el('stackGallery').onclick = () => exportDrawing(true);
-  el('stackBook').onclick = () => save(series(), series() === prints ? 'druckgrafik.pdf' : 'weihnachtspost.pdf');
+  el('stackBook').onclick = () => save(series(), series() === edition ? 'abendrot.pdf' : series() === prints ? 'druckgrafik.pdf' : 'weihnachtspost.pdf');
 }
 
 // One SVG text run per row and layer keeps full sheets responsive.
@@ -199,19 +218,23 @@ function sheetPreview(grid, plan, view, select) {
     const y = r*h+h/2+(keys ? 4 : 6);
     if (keys) {
       // Only create text for inked cells. Spaces use a small square.
-      row.forEach(({marks},c)=>{
+      row.forEach(({marks,red},c)=>{
         const t = svgNode('text',{x:(c+.5)*w,y});
+        if (red) t.setAttribute('fill','var(--red)');
         t.textContent = marks === ' ' ? '□' : marks;
         svg.append(t);
       });
     } else {
       for (let i=0;i<depth;i++) {
         if (view && i!==view-2) continue;
-        const text = row.map(({marks})=>marks[i] ?? ' ').join('');
-        if (!text.trim()) continue;
-        const t = svgNode('text',{x:positions,y,style:'white-space:pre'});
-        t.textContent = text;
-        svg.append(t);
+        for (const colour of plan.redCount ? [false,true] : [false]) {
+          const text = row.map(({marks,red})=>red===colour ? marks[i] ?? ' ' : ' ').join('');
+          if (!text.trim()) continue;
+          const t = svgNode('text',{x:positions,y,style:'white-space:pre'});
+          if (colour) t.setAttribute('fill','var(--red)');
+          t.textContent = text;
+          svg.append(t);
+        }
       }
     }
   });

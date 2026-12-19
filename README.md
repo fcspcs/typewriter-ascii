@@ -91,6 +91,14 @@ to 10 × 10.
   Select a cell to read its sequence. Changes survive switching designs
   until reload. Copy the source to keep an editable design.
 
+The **Abendrot** series uses both ribbon halves. **Red ribbon** selects
+whole cells by their first key. With `8%+`, the stack `[+x]` is red while
+`[x+]` stays black. Clear the field to see a single-colour proof. On a
+two-colour worksheet the red cells are underlined as well. Leave a space
+for each one on the first pass, rewind to the start without removing the
+paper and type just those cells on the second pass. Run `node tools/edition.mjs`
+for the six gallery plates, the complete workbook and two shorter editions.
+
 **PDF · DE** exports a German A4 worksheet. Long lines continue in strips
 of 24 columns. Return the carriage only when the line number changes.
 **Art print** fits the drawing onto one A4 page without instructions.
