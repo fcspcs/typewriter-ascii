@@ -1214,3 +1214,55 @@ dialog menu { display: flex; justify-content: flex-end; gap: 1.3rem;
      comes out of the printer is for carrying to it. */
   .scale, .feed { display: none; }
 }
+
+/* Postcard overstrikes */
+#openStacks { margin-bottom: 1rem; width: 100%; }
+#stackEditor { max-width: 72rem; padding: 1.1rem; }
+.stackColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.stackColumns > div { min-width: 0; }
+.stackBar { display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.stackBar button { padding: .5rem .65rem; }
+#stackInfo, #stackStep, #stackError { margin: .7rem 0; font-size: .82rem; }
+#stackError { color: var(--red); }
+#stackPdf:enabled { color: var(--paper); background: var(--ink); }
+#stackGrid { display: grid; margin: 1rem auto; }
+#stackGrid button { display: grid; place-items: center; padding: 0; min-width: 0;
+  background: var(--raised); border: 0; outline: 1px solid var(--hair);
+  font: 20px/1 var(--mono); }
+#stackGrid button span { grid-area: 1 / 1; }
+#stackGrid button:is(:hover, :focus-visible, [aria-pressed=true]) {
+  outline: 1px solid var(--ink); z-index: 1; background: var(--mark);
+}
+@media (max-width: 680px) {
+  .stackColumns { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  #stackSource { height: 8rem; }
+  #stackGrid button { font-size: 17px; }
+}
+
+#stackViewport { overflow: auto; max-height: 65dvh; }
+#stackGrid { container-type: inline-size; background: var(--raised); }
+#stackGrid:not(.stackKeys) button {
+  font: calc(var(--cell) * 1.53)/1 "Courier New", monospace;
+  min-height: 0; outline-color: transparent;
+}
+#stackGrid:not(.stackKeys) button:is(:hover, :focus-visible, [aria-pressed=true]) {
+  outline-color: var(--ink);
+}
+#stackEditor details { margin: .75rem 0; }
+#stackEditor summary { cursor: pointer; }
+#stackEditor button:disabled { opacity: .5; cursor: default; }
+@media (min-width: 681px) {
+  #stackEditor .stackColumns {
+    grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    row-gap: .4rem;
+  }
+  .stackResult { grid-area: 1 / 2 / 3 / 3; }
+}
+@media (max-width: 680px) {
+  .stackControls { grid-row: 3; }
+  .stackResult { grid-row: 2; }
+  #stackViewport { max-height: 48dvh; }
+  #stackEditor .stackBar button { font-size: .82rem; padding: .55rem .4rem; }
+}

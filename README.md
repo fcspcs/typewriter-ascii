@@ -69,6 +69,46 @@ A generator that ignores the machine produces art that cannot be typed:
 - **Listening** → it counts your keystrokes by ear, and resets at every
   carriage return
 
+## Overstrike art
+
+Open **Overstrike art** under **What to type**. Start with a print, a
+postcard, a blank drawing or **Use current art**. This last option copies
+the whole picture, lettering or pasted art in typing orientation. The
+editor reports the size at the selected machine pitch and warns if the
+drawing exceeds the selected paper. Only the postcard series is limited
+to 10 × 10.
+
+- **Overlay another drawing** adds a second drawing from the top left.
+  Spaces leave earlier ink intact. Use leading spaces and blank lines to
+  offset the new layer. **Undo** restores the previous version.
+- **Shade** uses the glyph atlas to add hatching to midtones and heavier
+  crosshatching to shadows. It leaves highlights alone.
+- In this editor, square brackets group two to four advancing keys into
+  one column. For example, `A [O+] [OX+-] A` occupies seven columns.
+  For `[O+]`, type O, backspace once, then type +. The carriage is ready
+  for the next field. Leave the brackets off the paper.
+- View all marks together, keys side by side or a single strike layer.
+  Select a cell to read its sequence. Changes survive switching designs
+  until reload. Copy the source to keep an editable design.
+
+The **Abendrot** series uses both ribbon halves. **Red ribbon** selects
+whole cells by their first key. With `8%+`, the stack `[+x]` is red while
+`[x+]` stays black. Clear the field to see a single-colour proof. On a
+two-colour worksheet the red cells are underlined as well. Leave a space
+for each one on the first pass, rewind to the start without removing the
+paper and type just those cells on the second pass. Run `node tools/edition.mjs`
+for the six gallery plates, the complete workbook and two shorter editions.
+
+**PDF · DE** exports a German A4 worksheet. Long lines continue in strips
+of 24 columns. Return the carriage only when the line number changes.
+**Art print** fits the drawing onto one A4 page without instructions.
+**Collection · DE** exports the selected series of originals with a
+practice page. Run `node tools/prints.mjs` or `node tools/postcards.mjs`
+to generate the Olympia SM7 editions in `dist/`.
+
+Overstrike guides use single spacing and one ribbon colour. They do not
+divide motifs across physical sheets or track keystrokes by microphone.
+
 ## A picture, typed
 
 Feed it a PNG — silhouettes, posters and line drawings survive the trip to a

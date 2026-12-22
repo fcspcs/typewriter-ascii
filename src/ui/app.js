@@ -32,6 +32,7 @@ import {
 import { toneRamp, inkWeights } from '../core/ink.js';
 import { parseFlf, flfLetter } from '../core/figlet.js';
 import { StrikeListener, LineTracker, METER_FULL_SCALE } from '../core/listen.js';
+import { wireOverstrikes } from './overstrike.js';
 import { buildSheetPdf, downloadPdf } from '../core/pdf.js';
 import {
   renderSheet, paintSheet, paintStrike, keepInView, labelRow, tenMarks,
@@ -2864,6 +2865,7 @@ function showCount(r) {
 /* ── events ──────────────────────────────────────────────────── */
 
 function wire() {
+  wireOverstrikes(app);
   /*
    * The tabs, and the state a screen reader can hear.
    *
@@ -2986,6 +2988,7 @@ function wire() {
   $('restart').onclick = () => go(0);
 
   document.addEventListener('keydown', (e) => {
+    if ($('stackEditor').open) return;
     /*
      * Anything that does its own thing with a key keeps it.
      *
